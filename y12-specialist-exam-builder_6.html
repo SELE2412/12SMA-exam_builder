@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Y12 Specialist Mathematics — Exam Builder</title>
+<style>
+  :root{
+    --navy:#0F2036;
+    --navy-2:#16304F;
+    --teal:#1B7A6B;
+    --teal-tint:#E3F0EC;
+    --crimson:#B3242F;
+    --paper:#F7F4EC;
+    --paper-2:#FFFFFF;
+    --ink:#1C2430;
+    --muted:#6B7280;
+    --line:#D8D2C2;
+    --serif: Georgia, 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px 64px;}
+
+  /* ---- Header / cover strip ---- */
+  header.top{
+    background:var(--navy);
+    color:#fff;
+    padding:36px 20px 0;
+  }
+  .top-inner{max-width:920px;margin:0 auto;}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--teal-tint);
+    opacity:.85;
+    margin:0 0 8px;
+  }
+  h1{
+    font-family:var(--serif);
+    font-weight:700;
+    font-size:clamp(26px,4vw,38px);
+    margin:0 0 6px;
+    letter-spacing:.01em;
+  }
+  .sub{
+    font-family:var(--sans);
+    font-size:14px;
+    color:#C9D6DE;
+    margin:0 0 28px;
+    max-width:58ch;
+    line-height:1.5;
+  }
+
+  /* cover fields, echoes a VCAA exam front page, but live-fills as you build */
+  .cover-fields{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:1px;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:6px 6px 0 0;
+    overflow:hidden;
+    transform:translateY(1px);
+  }
+  .cf{
+    background:var(--navy-2);
+    padding:14px 16px 16px;
+    min-height:64px;
+  }
+  .cf-label{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--teal-tint);
+    opacity:.75;
+    margin:0 0 6px;
+  }
+  .cf-value{
+    font-family:var(--sans);
+    font-size:14px;
+    color:#fff;
+    line-height:1.4;
+    min-height:18px;
+  }
+  .cf-value.empty{color:#6E7F8C;font-style:italic;}
+  .cf-value .tick{color:var(--teal-tint);margin-right:5px;}
+
+  /* ---- Card ---- */
+  .card{
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-top:none;
+    border-radius:0 0 8px 8px;
+    padding:32px 32px 28px;
+    box-shadow:0 1px 0 rgba(0,0,0,.02);
+  }
+  section{margin-bottom:30px;}
+  section:last-of-type{margin-bottom:0;}
+  .s-label{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--crimson);
+    margin:0 0 4px;
+  }
+  .s-title{
+    font-family:var(--serif);
+    font-size:19px;
+    margin:0 0 14px;
+    color:var(--ink);
+  }
+
+  /* Exam toggle */
+  .toggle-row{display:flex;gap:12px;}
+  .toggle{
+    flex:1;
+    border:1.5px solid var(--line);
+    background:var(--paper);
+    border-radius:6px;
+    padding:16px 18px;
+    cursor:pointer;
+    text-align:left;
+    font-family:var(--sans);
+    transition:border-color .15s, background .15s;
+  }
+  .toggle:hover{border-color:var(--teal);}
+  .toggle.active{
+    border-color:var(--teal);
+    background:var(--teal-tint);
+  }
+  .toggle .t-name{
+    font-family:var(--serif);
+    font-size:17px;
+    font-weight:700;
+    color:var(--ink);
+    display:block;
+    margin-bottom:2px;
+  }
+  .toggle .t-hint{font-size:12px;color:var(--muted);}
+  .toggle.active .t-name{color:var(--navy);}
+
+  /* Chapter grid */
+  .chap-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+  }
+  .chap{
+    border:1.5px solid var(--line);
+    border-radius:6px;
+    padding:12px 10px;
+    text-align:center;
+    cursor:pointer;
+    background:var(--paper);
+    user-select:none;
+    transition:border-color .15s, background .15s;
+  }
+  .chap:hover{border-color:var(--teal);}
+  .chap.active{
+    border-color:var(--crimson);
+    background:#FBECEC;
+  }
+  .chap-num{
+    font-family:var(--serif);
+    font-weight:700;
+    font-size:16px;
+    color:var(--ink);
+  }
+  .chap.active .chap-num{color:var(--crimson);}
+  .chap-tick{font-size:11px;color:var(--muted);margin-top:2px;}
+  .chap.active .chap-tick{color:var(--crimson);}
+  .chap-tools{
+    display:flex;gap:14px;margin-top:12px;
+  }
+  .chap-tools button{
+    background:none;border:none;padding:0;
+    font-family:var(--mono);font-size:11px;letter-spacing:.05em;
+    color:var(--teal);cursor:pointer;text-decoration:underline;
+  }
+
+  /* Folder link */
+  label.f-label{
+    display:block;
+    font-size:13px;
+    color:var(--ink);
+    margin-bottom:6px;
+    font-weight:600;
+  }
+  .f-hint{font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.5;}
+  input[type=text]{
+    width:100%;
+    padding:12px 14px;
+    border:1.5px solid var(--line);
+    border-radius:6px;
+    font-family:var(--sans);
+    font-size:14px;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  input[type=text]:focus{
+    outline:2px solid var(--teal);
+    outline-offset:1px;
+    border-color:var(--teal);
+  }
+
+  /* Generate */
+  .gen-row{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-top:32px;
+    padding-top:22px;
+    border-top:1px solid var(--line);
+  }
+  button.generate{
+    background:var(--crimson);
+    color:#fff;
+    border:none;
+    padding:13px 24px;
+    border-radius:6px;
+    font-family:var(--sans);
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  button.generate:hover{background:#961D26;}
+  button.generate:focus-visible{outline:2px solid var(--navy);outline-offset:2px;}
+  .gen-error{font-size:12.5px;color:var(--crimson);}
+
+  /* Output */
+  .output{
+    margin-top:24px;
+    border:1.5px solid var(--teal);
+    border-radius:8px;
+    overflow:hidden;
+    display:none;
+  }
+  .output.show{display:block;}
+  .output-head{
+    background:var(--teal-tint);
+    padding:10px 16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .output-head span{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--teal);
+  }
+  button.copy{
+    background:var(--navy);
+    color:#fff;
+    border:none;
+    padding:7px 14px;
+    border-radius:5px;
+    font-family:var(--sans);
+    font-size:12.5px;
+    cursor:pointer;
+  }
+  button.copy:hover{background:var(--navy-2);}
+  pre.req{
+    margin:0;
+    padding:18px 20px;
+    background:var(--paper-2);
+    font-family:var(--mono);
+    font-size:12.5px;
+    line-height:1.65;
+    color:var(--ink);
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+  .next-step{
+    padding:14px 20px 18px;
+    font-size:13px;
+    color:var(--muted);
+    background:var(--paper-2);
+    border-top:1px dashed var(--line);
+    line-height:1.6;
+  }
+  .next-step b{color:var(--ink);}
+
+  @media(max-width:640px){
+    .cover-fields{grid-template-columns:1fr;}
+    .toggle-row{flex-direction:column;}
+    .chap-grid{grid-template-columns:repeat(3,1fr);}
+    .card{padding:24px 18px 22px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <p class="eyebrow">St Albans Secondary College · Mathematics KLA</p>
+    <h1>Y12 Specialist Mathematics — Exam Builder</h1>
+    <p class="sub">Choose the exam, tick the chapters it covers, and point to the folder holding the question bank, SWP and Study Design. Building this generates a build request for Claude to carry out.</p>
+    <div class="cover-fields">
+      <div class="cf">
+        <p class="cf-label">Exam</p>
+        <p class="cf-value empty" id="cfExam">not selected</p>
+      </div>
+      <div class="cf">
+        <p class="cf-label">Chapters</p>
+        <p class="cf-value empty" id="cfChapters">none ticked</p>
+      </div>
+      <div class="cf">
+        <p class="cf-label">Source folder</p>
+        <p class="cf-value empty" id="cfFolder">not linked</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+
+    <section>
+      <p class="s-label">Step 1</p>
+      <h2 class="s-title">Which exam?</h2>
+      <div class="toggle-row" id="examToggle">
+        <div class="toggle" data-exam="EXAM 1">
+          <span class="t-name">Exam 1</span>
+          <span class="t-hint">Technology-free</span>
+        </div>
+        <div class="toggle" data-exam="EXAM 2">
+          <span class="t-name">Exam 2</span>
+          <span class="t-hint">CAS-active</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <p class="s-label">Step 2</p>
+      <h2 class="s-title">Chapters covered</h2>
+      <div class="chap-grid" id="chapGrid"></div>
+      <div class="chap-tools">
+        <button type="button" id="selectAll">Select all</button>
+        <button type="button" id="clearAll">Clear all</button>
+      </div>
+    </section>
+
+    <section>
+      <p class="s-label">Step 3</p>
+      <h2 class="s-title">Where's the exam folder?</h2>
+      <label class="f-label" for="folderLink">Link to the folder containing the exam / question bank, SWP and Study Design</label>
+      <p class="f-hint">One folder link covering all three is fine — Claude will locate each document inside it.</p>
+      <input type="text" id="folderLink" placeholder="Paste the Google Drive folder link">
+    </section>
+
+    <div class="gen-row">
+      <button class="generate" id="genBtn">Build request</button>
+      <span class="gen-error" id="genError"></span>
+    </div>
+
+    <div class="output" id="output">
+      <div class="output-head">
+        <span>Build request</span>
+        <button class="copy" id="copyBtn">Copy</button>
+      </div>
+      <pre class="req" id="reqText"></pre>
+      <div class="next-step">
+        <b>Next step:</b> paste this into your chat with Claude. It'll open the folder, pull the exam bank, SWP and Study Design, select and verify questions chapter by chapter, then produce the exam paper and a separate Solutions &amp; Marking Scheme document using your usual formatting skills.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const chapters = [2,4,5,6,8,9,10,11,12,13,15,16];
+  const chapGrid = document.getElementById('chapGrid');
+  const selectedChapters = new Set();
+  let selectedExam = null;
+
+  chapters.forEach(n=>{
+    const el = document.createElement('div');
+    el.className = 'chap';
+    el.dataset.chap = n;
+    el.innerHTML = `<div class="chap-num">Ch ${n}</div><div class="chap-tick">tap to include</div>`;
+    el.addEventListener('click', ()=>{
+      if(selectedChapters.has(n)){
+        selectedChapters.delete(n);
+        el.classList.remove('active');
+        el.querySelector('.chap-tick').textContent = 'tap to include';
+      } else {
+        selectedChapters.add(n);
+        el.classList.add('active');
+        el.querySelector('.chap-tick').textContent = 'included';
+      }
+      updateCover();
+    });
+    chapGrid.appendChild(el);
+  });
+
+  document.getElementById('selectAll').addEventListener('click', ()=>{
+    chapters.forEach(n=>selectedChapters.add(n));
+    document.querySelectorAll('.chap').forEach(el=>{
+      el.classList.add('active');
+      el.querySelector('.chap-tick').textContent = 'included';
+    });
+    updateCover();
+  });
+  document.getElementById('clearAll').addEventListener('click', ()=>{
+    selectedChapters.clear();
+    document.querySelectorAll('.chap').forEach(el=>{
+      el.classList.remove('active');
+      el.querySelector('.chap-tick').textContent = 'tap to include';
+    });
+    updateCover();
+  });
+
+  document.querySelectorAll('#examToggle .toggle').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      document.querySelectorAll('#examToggle .toggle').forEach(t=>t.classList.remove('active'));
+      el.classList.add('active');
+      selectedExam = el.dataset.exam;
+      updateCover();
+    });
+  });
+
+  const folderInput = document.getElementById('folderLink');
+  folderInput.addEventListener('input', updateCover);
+
+  function updateCover(){
+    const cfExam = document.getElementById('cfExam');
+    if(selectedExam){
+      cfExam.textContent = selectedExam;
+      cfExam.classList.remove('empty');
+    } else {
+      cfExam.textContent = 'not selected';
+      cfExam.classList.add('empty');
+    }
+
+    const cfChapters = document.getElementById('cfChapters');
+    if(selectedChapters.size){
+      cfChapters.textContent = [...selectedChapters].sort((a,b)=>a-b).map(n=>'Ch'+n).join(', ');
+      cfChapters.classList.remove('empty');
+    } else {
+      cfChapters.textContent = 'none ticked';
+      cfChapters.classList.add('empty');
+    }
+
+    const cfFolder = document.getElementById('cfFolder');
+    const val = folderInput.value.trim();
+    if(val){
+      cfFolder.textContent = val.length > 34 ? val.slice(0,34)+'…' : val;
+      cfFolder.classList.remove('empty');
+    } else {
+      cfFolder.textContent = 'not linked';
+      cfFolder.classList.add('empty');
+    }
+  }
+
+  document.getElementById('genBtn').addEventListener('click', ()=>{
+    const errEl = document.getElementById('genError');
+    const folder = folderInput.value.trim();
+    const missing = [];
+    if(!selectedExam) missing.push('exam selection');
+    if(selectedChapters.size===0) missing.push('at least one chapter');
+    if(!folder) missing.push('folder link');
+
+    if(missing.length){
+      errEl.textContent = 'Still need: ' + missing.join(', ') + '.';
+      document.getElementById('output').classList.remove('show');
+      return;
+    }
+    errEl.textContent = '';
+
+    const chapList = [...selectedChapters].sort((a,b)=>a-b).map(n=>'Chapter '+n).join(', ');
+
+    const text =
+`Build ${selectedExam} for Y12 VCE Specialist Mathematics (Units 3 & 4).
+
+Chapters covered: ${chapList}
+
+Source folder (exam/question bank, SWP, Study Design): ${folder}
+
+Please:
+1. Open the source folder and locate the exam/question bank, the Scope & Work Program (SWP), and the VCAA Study Design.
+2. Select and verify exam questions for the listed chapters against the SWP and Study Design, checking method and final answers.
+3. Produce the exam paper and a separate Solutions & Marking Scheme document, using the assessment-builder / past-paper-assessment-builder and solutions-pdf skills and my usual house formatting standards (stacked fractions, VCAA mark codes, mark alignment, diagram standards).`;
+
+    document.getElementById('reqText').textContent = text;
+    document.getElementById('output').classList.add('show');
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', ()=>{
+    const txt = document.getElementById('reqText').textContent;
+    const btn = document.getElementById('copyBtn');
+    navigator.clipboard.writeText(txt).then(()=>{
+      btn.textContent = 'Copied';
+      setTimeout(()=>btn.textContent='Copy', 1500);
+    }).catch(()=>{
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      btn.textContent = 'Copied';
+      setTimeout(()=>btn.textContent='Copy', 1500);
+    });
+  });
+</script>
+
+</body>
+</html>
